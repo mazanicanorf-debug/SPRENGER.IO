@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprenger Peluquería | Oficial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primario: #000000;
+            --acentuado: #bc9c22;
+            --blanco: #ffffff;
+            --gris-claro: #f9f9f9;
+            --gris-oscuro: #1a1a1a;
+            --admin-gold: #d4af37;
+            --transicion: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--blanco); color: var(--primario); line-height: 1.6; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; text-transform: uppercase; letter-spacing: 2px; }
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- NAVEGACIÓN (Responsive con 3 rayas) --- */
+        header {
+            background-color: rgba(255, 255, 255, 0.98);
+            padding: 1rem 5%;
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--primario);
+        }
+        .logo { font-size: 1.6rem; font-weight: bold; letter-spacing: 3px; }
+        .logo span { color: var(--acentuado); }
+
+        .nav-wrapper { display: flex; align-items: center; gap: 20px; }
+        
+        nav ul { display: flex; gap: 20px; }
+        nav ul li a:hover { color: var(--acentuado); cursor: pointer; }
+
+        .menu-toggle { display: none; font-size: 1.8rem; cursor: pointer; background: none; border: none; }
+
+        .btn-nav { background: transparent; border: 1px solid black; padding: 6px 12px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+        .btn-nav.user-btn { border-color: var(--admin-gold); color: var(--admin-gold); }
+
+        /* --- SECCIONES --- */
+        section { padding: 100px 8% 60px; border-bottom: 1px solid #eee; }
+        .section-title { text-align: center; font-size: 2.8rem; margin-bottom: 3rem; position: relative; }
+        .section-title::after { content: ''; width: 60px; height: 4px; background: var(--acentuado); position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); }
+
+        #inicio {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white;
+        }
+
+        /* --- SUCURSALES & TURNOS --- */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+        .card-sucursal { background: var(--gris-claro); padding: 30px; border-left: 5px solid var(--acentuado); }
+        
+        .form-container { background: white; padding: 30px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 15px; }
+        input, select { padding: 12px; border: 1px solid #ccc; font-family: inherit; }
+
+        /* --- TIENDA --- */
+        #admin-add-box { display: none; background: #fdfaf0; padding: 25px; border: 2px dashed var(--admin-gold); margin-bottom: 30px; }
+        .grid-tienda { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .product-card { background: var(--blanco); border: 1px solid #eee; padding: 20px; text-align: center; transition: var(--transicion); }
+        .product-card img { width: 100%; height: 220px; object-fit: cover; margin-bottom: 15px; }
+        
+        .admin-tools { display: none; margin-top: 15px; gap: 10px; justify-content: center; border-top: 1px solid #eee; padding-top: 10px; }
+        .btn-delete-admin { background: #800; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+
+        /* --- CARRITO (Con la X) --- */
+        #cart-panel {
+            position: fixed; right: -450px; top: 0; width: 400px; height: 100%;
+            background: white; z-index: 2500; padding: 30px; transition: 0.5s;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.2); display: flex; flex-direction: column;
+        }
+        #cart-panel.active { right: 0; }
+        #cart-items { flex-grow: 1; overflow-y: auto; margin: 20px 0; }
+        .cart-item { padding: 15px 0; border-bottom: 1px solid #eee; position: relative; }
+        .remove-btn { position: absolute; right: 0; top: 15px; color: #cc0000; border: none; background: none; font-weight: bold; cursor: pointer; font-size: 1.2rem; }
+
+        /* --- MODALES --- */
+        .modal { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); }
+        .modal-content { background: white; margin: 10% auto; padding: 40px; width: 90%; max-width: 450px; position: relative; }
+        .close { position: absolute; right: 20px; top: 10px; font-size: 2rem; cursor: pointer; }
+
+        .btn-main { background: var(--primario); color: white; border: none; padding: 12px 25px; cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; }
+        .btn-main:hover { background: var(--acentuado); }
+
+        footer { text-align: center; padding: 60px; background: #000; color: #fff; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 850px) {
+            .info-grid { grid-template-columns: 1fr; }
+            nav { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 20px; border-bottom: 2px solid black; }
+            nav.active { display: block; }
+            nav ul { flex-direction: column; align-items: center; }
+            .menu-toggle { display: block; }
+            #cart-panel { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">SPRENGER <span>EST. 1985</span></div>
+        <div class="nav-wrapper">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <nav id="main-nav">
+                <ul>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#sucursales">Sucursales</a></li>
+                    <li><a href="#turnos">Turnos</a></li>
+                    <li><a href="#tienda">Tienda</a></li>
+                </ul>
+            </nav>
+            <div id="guest-zone">
+                <button class="btn-nav" onclick="openModal('loginModal')">LOGIN</button>
+            </div>
+            <div id="user-zone" style="display: none;">
+                <button class="btn-nav user-btn" onclick="openModal('perfilModal')">MIS DATOS</button>
+            </div>
+            <div onclick="toggleCart()" style="cursor:pointer; background: var(--acentuado); color: white; padding: 5px 12px; border-radius: 4px;">
+                🛒 (<span id="cart-count">0</span>)
+            </div>
+        </div>
+    </header>
+
+    <section id="inicio">
+        <h1 style="font-size: 4rem;">Sprenger</h1>
+        <p style="font-size: 1.2rem; letter-spacing: 5px;">THE ART OF BARBERING</p>
+    </section>
+
+    <section id="sucursales">
+        <h2 class="section-title">Nuestras Sucursales</h2>
+        <div class="info-grid">
+            <div class="card-sucursal">
+                <h3>Sprenger Recoleta</h3>
+                <p>Av. Callao 1500, CABA</p>
+                <p><strong>Lun a Sáb: 10:00 - 20:00hs</strong></p>
+            </div>
+            <div class="card-sucursal">
+                <h3>Sprenger Belgrano</h3>
+                <p>Av. Cabildo 2200, CABA</p>
+                <p><strong>Lun a Sáb: 09:00 - 21:00hs</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="turnos">
+        <h2 class="section-title">Sacar Turno</h2>
+        <div class="info-grid">
+            <div>
+                <h3>Reserva tu lugar</h3>
+                <p>Seleccioná el servicio y la fecha. Te enviaremos un correo de confirmación a la brevedad.</p>
+            </div>
+            <form class="form-container" action="https://formspree.io/f/mazanicanorf@gmail.com" method="POST">
+                <input type="text" name="Nombre" placeholder="Tu nombre completo" required>
+                <select name="Servicio">
+                    <option>Corte Signature</option>
+                    <option>Barba Tradicional</option>
+                    <option>Corte + Barba</option>
+                </select>
+                <input type="date" name="Fecha" required>
+                <button type="submit" class="btn-main">Enviar Solicitud</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="tienda">
+        <h2 class="section-title">Sprenger Shop</h2>
+        
+        <div id="admin-add-box">
+            <h3 style="color: var(--admin-gold);">ADMIN: AGREGAR PRODUCTO</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top:15px;">
+                <input type="text" id="add-name" placeholder="Nombre">
+                <input type="number" id="add-price" placeholder="Precio ($)">
+                <input type="text" id="add-img" placeholder="URL de Imagen">
+                <button class="btn-main" style="background: var(--admin-gold); color: black;" onclick="addNewProduct()">GUARDAR</button>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 30px;">
+            <input type="text" id="search-bar" placeholder="Buscar productos..." onkeyup="searchProducts()" style="width: 400px; max-width: 90%; border-radius: 25px; padding: 12px 20px;">
+        </div>
+
+        <div class="grid-tienda" id="product-grid"></div>
+    </section>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Ingreso</h2>
+            <p style="color: var(--acentuado); font-size: 0.8rem;">Admin: administrador / Pass: admin123</p>
+            <input type="text" id="login-user" placeholder="Usuario">
+            <input type="password" id="login-pass" placeholder="Contraseña">
+            <button class="btn-main" onclick="handleLogin()">ENTRAR</button>
+        </div>
+    </div>
+
+    <div id="perfilModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('perfilModal')">&times;</span>
+            <h2 id="perf-name">Usuario</h2>
+            <p id="perf-email">Email@ejemplo.com</p>
+            <hr style="margin:20px 0; opacity:0.1;">
+            <p style="font-size:0.8rem;">Tus datos están protegidos por la política de privacidad de Sprenger.</p>
+            <button class="btn-main" style="background: #333; margin-top: 20px;" onclick="handleLogout()">CERRAR SESIÓN</button>
+        </div>
+    </div>
+
+    <div id="cart-panel">
+        <h2 style="border-bottom: 2px solid var(--acentuado); padding-bottom: 10px;">MI BOLSA</h2>
+        <div id="cart-items"></div>
+        <div style="padding-top: 20px; border-top: 1px solid #eee;">
+            <h3 style="display: flex; justify-content: space-between;">
+                <span>TOTAL:</span>
+                <span id="cart-total">$0.00</span>
+            </h3>
+            <button class="btn-main" style="margin-top: 15px;">FINALIZAR COMPRA</button>
+            <button onclick="toggleCart()" style="background:none; border:none; color:gray; width:100%; margin-top:10px; cursor:pointer;">&larr; SEGUIR MIRANDO</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>SPRENGER PELUQUERÍA © 2026 - TODOS LOS DERECHOS RESERVADOS</p>
+    </footer>
+
+    <script>
+        let products = [
+            { id: 1, name: "Pomada Matte", price: 3500, img: "https://images.unsplash.com/photo-1590156221170-cc398d09010c?w=400" },
+            { id: 2, name: "Aceite Barba", price: 2800, img: "https://images.unsplash.com/photo-1626285493201-92e106677f52?w=400" },
+            { id: 3, name: "Shampoo Pro", price: 4200, img: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=400" }
+        ];
+
+        let cart = {};
+        let currentUser = null;
+
+        function toggleMenu() { document.getElementById('main-nav').classList.toggle('active'); }
+
+        function handleLogin() {
+            const u = document.getElementById('login-user').value;
+            const p = document.getElementById('login-pass').value;
+            if(u === "administrador" && p === "admin123") {
+                currentUser = { name: "Admin Sprenger", email: "admin@sprenger.com", role: "admin" };
+                document.getElementById('admin-add-box').style.display = 'block';
+            } else if (u && p) {
+                currentUser = { name: u, email: u + "@mail.com", role: "user" };
+            } else { alert("Datos incorrectos"); return; }
+            document.getElementById('guest-zone').style.display = 'none';
+            document.getElementById('user-zone').style.display = 'block';
+            document.getElementById('perf-name').innerText = currentUser.name;
+            closeModal('loginModal');
+            renderStore();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('guest-zone').style.display = 'block';
+            document.getElementById('user-zone').style.display = 'none';
+            document.getElementById('admin-add-box').style.display = 'none';
+            closeModal('perfilModal');
+            renderStore();
+        }
+
+        function renderStore(items = products) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            items.forEach(p => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <img src="${p.img}">
+                        <h3>${p.name}</h3>
+                        <p style="color:var(--acentuado); font-weight:bold; font-size:1.2rem">$${p.price}</p>
+                        <button class="btn-main" style="margin-top:10px" onclick="addToCart(${p.id})">COMPRAR</button>
+                        <div class="admin-tools" style="display: ${currentUser?.role === 'admin' ? 'flex' : 'none'}">
+                            <button class="btn-delete-admin" onclick="deleteProduct(${p.id})">BORRAR</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function addToCart(id) {
+            if (cart[id]) cart[id].quantity += 1;
+            else { const p = products.find(x => x.id === id); cart[id] = { ...p, quantity: 1 }; }
+            updateCartUI();
+            if(!document.getElementById('cart-panel').classList.contains('active')) toggleCart();
+        }
+
+        function removeItem(id) { delete cart[id]; updateCartUI(); }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+            let total = 0, count = 0;
+            Object.values(cart).forEach(item => {
+                const sub = item.price * item.quantity;
+                total += sub; count += item.quantity;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <strong>${item.name}</strong>
+                        <button class="remove-btn" onclick="removeItem(${item.id})">✕</button>
+                        <div style="font-size:0.8rem; color:gray;">$${item.price} x ${item.quantity} = $${sub}</div>
+                    </div>`;
+            });
+            document.getElementById('cart-total').innerText = `$${total.toFixed(2)}`;
+            document.getElementById('cart-count').innerText = count;
+        }
+
+        function searchProducts() {
+            const term = document.getElementById('search-bar').value.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(term));
+            renderStore(filtered);
+        }
+
+        function addNewProduct() {
+            const n = document.getElementById('add-name').value;
+            const pr = parseFloat(document.getElementById('add-price').value);
+            const im = document.getElementById('add-img').value;
+            if(n && pr) {
+                products.push({ id: Date.now(), name: n, price: pr, img: im || 'https://via.placeholder.com/400' });
+                renderStore();
+            }
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(x => x.id !== id);
+            renderStore();
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'block'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function toggleCart() { document.getElementById('cart-panel').classList.toggle('active'); }
+
+        renderStore();
+    </script>
+</body>
+</html>
